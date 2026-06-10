@@ -114,6 +114,38 @@ def save_von_neumann_plot(KX, KY, rho, out_path):
     plt.close(fig)
 
 
+def save_dispersion_overlay(k_radial, rho_nca, g_true, band_error, out_path):
+    """
+    Overlay the NCA per-step growth factor rho(k) with the true PDE dispersion
+    growth factor exp(lambda(k)*dt_frame) at the same steady state. Fidelity
+    means the curves match INCLUDING where both exceed 1 (the pattern band).
+    """
+    out_path = ensure_parent(out_path)
+    k_radial = np.asarray(k_radial)
+    rho_nca = np.asarray(rho_nca)
+    g_true = np.asarray(g_true)
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    ax.plot(k_radial, g_true, label="truth exp(lambda(k) dt_frame)",
+            color="black", linewidth=1.8)
+    ax.plot(k_radial, rho_nca, label="NCA rho(k)",
+            color="tab:red", linewidth=1.8, linestyle="--")
+    ax.axhline(1.0, color="gray", linestyle=":", linewidth=1)
+    band = (rho_nca > 1.0) | (g_true > 1.0)
+    if band.any():
+        ax.fill_between(k_radial, ax.get_ylim()[0], ax.get_ylim()[1],
+                        where=band, color="tab:orange", alpha=0.12,
+                        label="unstable band (growth > 1)")
+    ax.set_xlabel("radial wavenumber |k|")
+    ax.set_ylabel("growth factor per stored frame")
+    ax.set_title(f"Dispersion overlay (band_error={band_error:.4f})")
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=170)
+    plt.close(fig)
+
+
 def save_convergence_plot(dx_values, errors, out_path):
     out_path = ensure_parent(out_path)
     dx_values = np.asarray(dx_values, dtype=float)

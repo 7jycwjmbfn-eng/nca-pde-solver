@@ -78,11 +78,20 @@ def collect_result(label, result_path):
     data = json.loads(Path(result_path).read_text(encoding="utf-8"))
     rho = data["von_neumann"]
     rho_max = rho.get("rho_max") if isinstance(rho, dict) else rho
+    spec = data.get("spectral_error_v2", {})
+    band_error = None
+    if isinstance(rho, dict):
+        disp = rho.get("nontrivial_dispersion") or []
+        if disp:
+            band_error = disp[-1]["band_error"]
     return {
         "label": label,
         "result_path": str(Path(result_path)),
         "relative_l2_final": data["relative_l2_final"],
-        "spectral_error_mean": data["spectral_error_mean"],
+        "spectral_weighted_mean": spec.get("weighted_mean"),
+        "spectral_median": spec.get("median"),
+        "spectral_masked_mean": spec.get("masked_mean"),
+        "band_error": band_error,
         "rho_max": rho_max,
     }
 
@@ -144,16 +153,23 @@ def run(args):
     lines = [
         "# Phase 1 Parameter Scan",
         "",
-        "| model | final relative L2 | spectral error mean | rho max |",
-        "|---|---:|---:|---:|",
+        "| model | final relative L2 | spectral err (weighted) | spectral err (median) | spectral err (masked) | band error | rho max |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
+
+    def fmt(v):
+        return "n/a" if v is None else f"{v:.6g}"
+
     for row in rows:
         lines.append(
-            "| {} | {:.6g} | {:.6g} | {:.6g} |".format(
+            "| {} | {} | {} | {} | {} | {} | {} |".format(
                 row["label"],
-                row["relative_l2_final"],
-                row["spectral_error_mean"],
-                row["rho_max"],
+                fmt(row["relative_l2_final"]),
+                fmt(row["spectral_weighted_mean"]),
+                fmt(row["spectral_median"]),
+                fmt(row["spectral_masked_mean"]),
+                fmt(row["band_error"]),
+                fmt(row["rho_max"]),
             )
         )
     (out_root / "summary.md").write_text("\n".join(lines), encoding="utf-8")

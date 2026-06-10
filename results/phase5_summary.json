@@ -3,13 +3,17 @@
     {
       "label": "base_on_spots",
       "relative_l2_final": 0.5312905311584473,
-      "spectral_error_mean": 3.4973559379577637,
+      "spectral_weighted_mean": 0.365273654460907,
+      "spectral_median": 1.8732821941375732,
+      "spectral_masked_mean": 4.897305965423584,
       "rho_max": 0.9233787404516771
     },
     {
       "label": "base_on_worms",
       "relative_l2_final": 0.6363605260848999,
-      "spectral_error_mean": 0.7387912273406982,
+      "spectral_weighted_mean": 0.24529439210891724,
+      "spectral_median": 0.39430510997772217,
+      "spectral_masked_mean": 0.29515352845191956,
       "rho_max": 0.9233787404516771
     }
   ]

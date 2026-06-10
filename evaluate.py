@@ -13,11 +13,12 @@ from diagnostics import (
     identify_operators,
     laplacian_fidelity,
     relative_l2,
-    spectral_error,
     von_neumann_growth,
 )
+from diagnostics_v2 import dispersion_comparison, spectral_error_v2
 from nca_model import NCA
 from viz import (
+    save_dispersion_overlay,
     save_laplacian_fidelity_plot,
     save_operator_kernels,
     save_pred_truth_gif,
@@ -69,6 +70,32 @@ def choose_device(name):
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+def frame_dt(attrs):
+    """
+    Physical time between stored frames (what one NCA step spans).
+
+    data/generate.py writes attrs["dt"] = store_dt (already solve_dt *
+    save_every); solvers.make_dataset writes the fine solver dt instead, so
+    fall back to dt * save_every only in that case. Getting this wrong shifts
+    the whole dispersion overlay.
+    """
+    if "store_dt" in attrs:
+        return float(attrs["store_dt"])
+    return float(attrs.get("dt", 1.0)) * int(attrs.get("save_every", 1))
+
+
+def dedupe_states(states, decimals=6):
+    """Drop duplicate steady states (fsolve can return the same root twice)."""
+    seen = set()
+    out = []
+    for s in states:
+        key = (round(float(s[0]), decimals), round(float(s[1]), decimals))
+        if key not in seen:
+            seen.add(key)
+            out.append((float(s[0]), float(s[1])))
+    return out
+
+
 def best_laplacian_kernel(model, operator_info):
     kernels = model.get_kernels().numpy()
     best = max(
@@ -105,13 +132,15 @@ def evaluate(args):
 
     frame_errors = [relative_l2(pred[i], truth[i]) for i in range(n_steps + 1)]
     dx = float(data_attrs.get("dx", 1.0))
-    k_radial, spec_err = spectral_error(pred, truth, dx=dx)
+    spec = spectral_error_v2(pred, truth, dx=dx)
     op_info = identify_operators(model)
     best_lap, lap_kernel = best_laplacian_kernel(model, op_info)
     kx, lap_sym, lap_ideal = laplacian_fidelity(lap_kernel, dx=dx)
 
     save_rollout_error_plot(frame_errors, out_dir / "rollout_relative_l2.png")
-    save_spectral_error_plot(k_radial, spec_err, out_dir / "spectral_error.png")
+    save_spectral_error_plot(
+        spec["k_radial"], spec["rel_err"], out_dir / "spectral_error.png"
+    )
     save_operator_kernels(model, out_dir / "operator_kernels.png")
     save_laplacian_fidelity_plot(
         kx, lap_sym, lap_ideal, out_dir / "laplacian_fidelity.png"
@@ -129,14 +158,51 @@ def evaluate(args):
         try:
             F = float(data_attrs.get("param_F", 0.04))
             k = float(data_attrs.get("param_k", 0.06))
-            states = gray_scott_steady_states(F, k)
+            Du = float(data_attrs.get("param_Du", 0.16))
+            Dv = float(data_attrs.get("param_Dv", 0.08))
+            states = dedupe_states(gray_scott_steady_states(F, k))
             KX, KY, rho = von_neumann_growth(
                 model, states[0], dx=dx, n_k=args.von_neumann_nk
             )
             save_von_neumann_plot(KX, KY, rho, out_dir / "von_neumann_rho.png")
+
+            # Pattern-forming systems are SUPPOSED to be unstable at pattern
+            # wavenumbers, so rho_max alone is not a quality score (kept as a
+            # secondary field). The meaningful check is the NCA growth factor
+            # against the true dispersion at the non-trivial steady state.
+            dt_f = frame_dt(data_attrs)
+            nontrivial = []
+            disp = None
+            # dispersion_comparison builds its Jacobian probe on CPU; the
+            # computation is tiny, so run it with the model on CPU and move
+            # back afterwards.
+            model.cpu()
+            for st in states[1:]:
+                disp = dispersion_comparison(
+                    model, F, k, Du, Dv, st, dx=dx, dt_frame=dt_f
+                )
+                nontrivial.append(
+                    {
+                        "steady_state": list(st),
+                        "band_error": disp["band_error"],
+                        "rho_nca_max": float(np.max(disp["rho_nca"])),
+                        "g_true_max": float(np.max(disp["g_true"])),
+                    }
+                )
+            model.to(device)
+            if disp is not None:
+                save_dispersion_overlay(
+                    disp["k_radial"],
+                    disp["rho_nca"],
+                    disp["g_true"],
+                    disp["band_error"],
+                    out_dir / "dispersion_overlay.png",
+                )
             von_neumann_status = {
-                "steady_state": states[0],
+                "steady_states": [list(s) for s in states],
                 "rho_max": float(np.max(rho)),
+                "dt_frame": dt_f,
+                "nontrivial_dispersion": nontrivial,
             }
         except Exception as exc:
             von_neumann_status = f"failed: {exc}"
@@ -151,7 +217,12 @@ def evaluate(args):
         "n_steps": n_steps,
         "relative_l2_final": float(frame_errors[-1]),
         "relative_l2_per_frame": [float(x) for x in frame_errors],
-        "spectral_error_mean": float(np.mean(spec_err)),
+        "spectral_error_v2": {
+            "weighted_mean": spec["weighted_mean"],
+            "median": spec["median"],
+            "masked_mean": spec["masked_mean"],
+            "n_masked_bands": spec["n_masked_bands"],
+        },
         "operator_info": op_info,
         "best_laplacian_like_kernel": best_lap,
         "gif": gif_status,

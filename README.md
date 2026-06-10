@@ -19,22 +19,47 @@ learned perception + deterministic update + rollout long fine-tune
 The checkpoint itself is not committed because generated model artifacts should
 live outside Git. Reproduce it with the commands below.
 
-| eval | steps | final relative L2 | spectral error mean | rho max |
+| eval | steps | final relative L2 | spectral err v2 (weighted) | dispersion band error |
 |---|---:|---:|---:|---:|
-| best learned rollout | 128 | 0.364054 | 1.12701 | 0.923882 |
+| best learned rollout | 128 | 0.364054 | 0.0716 | 0.1689 |
 
 ![Best rollout error](docs/assets/best_rollout_l2.png)
 ![Learned kernels](docs/assets/learned_kernels.png)
 ![Learned von Neumann spectrum](docs/assets/learned_von_neumann.png)
 
+### Stability: dispersion overlay, not rho_max
+
+A single max growth factor is not a quality score for a pattern-forming
+system — the *truth* is linearly unstable at pattern wavenumbers. The
+meaningful check is the NCA per-step growth factor rho(k) overlaid on the
+true dispersion growth factor exp(lambda(k) * dt_frame) at the non-trivial
+steady state (0.5, 0.2):
+
+![Dispersion overlay](docs/assets/dispersion_overlay.png)
+
+The trained NCA reproduces the qualitative picture — an unstable band at low
+k, damping at high k — with `band_error = 0.169` over the union of unstable
+bands: it underestimates peak growth (1.035 per frame vs the true 1.241),
+shifts the most-unstable wavenumber up, and damps high wavenumbers far less
+than the PDE (rho ~ 0.58 at k = pi vs ~ 0 for the truth). rho_max at the
+trivial state remains as a secondary field in the eval JSON.
+
 ## Phase 1 Parameter Scan
 
-| model | final relative L2 | spectral error mean | rho max |
-|---|---:|---:|---:|
-| gs_spots_fixed | 0.00903863 | 77.7636 | 0.820266 |
-| gs_spots_learned | 0.00799748 | 12.8599 | 0.8364 |
-| gs_worms_fixed | 0.40565 | 906.855 | 1.76428 |
-| gs_worms_learned | 0.422054 | 21.0402 | 0.793219 |
+Recomputed with `diagnostics_v2.spectral_error_v2` (the v1 per-band relative
+mean was dominated by near-empty bands, producing the now-deleted 906/77
+numbers). Headline metric is the truth-power-weighted mean.
+
+| model | final relative L2 | spectral err (weighted) | spectral err (median) | spectral err (masked) | rho max |
+|---|---:|---:|---:|---:|---:|
+| gs_spots_fixed | 0.00903863 | 0.0104883 | 1.81847 | 0.0872802 | 0.820266 |
+| gs_spots_learned | 0.00799748 | 0.00819119 | 0.530821 | 0.189906 | 0.8364 |
+| gs_worms_fixed | 0.40565 | 0.287508 | 14.6616 | 0.715555 | 1.76428 |
+| gs_worms_learned | 0.422054 | 0.372821 | 0.904483 | 0.775096 | 0.793219 |
+
+The spots/worms parameter sets have no non-trivial homogeneous steady state
+(F < 4(F+k)^2), so the dispersion band error is defined only for the base
+parameter set; see the stability section below.
 
 ## Phase 4 Convergence Probe (v2 protocol)
 
@@ -76,12 +101,13 @@ Findings:
 
 ## Phase 5 Extrapolation
 
-Base-parameter model evaluated on unseen Gray-Scott parameter sets:
+Base-parameter model evaluated on unseen Gray-Scott parameter sets
+(spectral errors recomputed with `spectral_error_v2`):
 
-| model | final relative L2 | spectral error mean | rho max |
-|---|---:|---:|---:|
-| base_on_spots | 0.531291 | 3.49736 | 0.923379 |
-| base_on_worms | 0.636361 | 0.738791 | 0.923379 |
+| model | final relative L2 | spectral err (weighted) | spectral err (median) | spectral err (masked) | rho max |
+|---|---:|---:|---:|---:|---:|
+| base_on_spots | 0.531291 | 0.365274 | 1.87328 | 4.89731 | 0.923379 |
+| base_on_worms | 0.636361 | 0.245294 | 0.394305 | 0.295154 | 0.923379 |
 
 ## Install
 

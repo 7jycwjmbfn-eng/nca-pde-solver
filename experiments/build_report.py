@@ -27,6 +27,14 @@ def rel(path, base):
     return Path(os.path.relpath(Path(path).resolve(), Path(base).resolve())).as_posix()
 
 
+def spectral_headline(result):
+    """Weighted-mean spectral error (v2); fall back to the old v1 mean."""
+    spec = result.get("spectral_error_v2")
+    if isinstance(spec, dict):
+        return spec.get("weighted_mean")
+    return result.get("spectral_error_mean")
+
+
 def result_row(label, result_path):
     result = read_json(result_path)
     if not result:
@@ -38,7 +46,7 @@ def result_row(label, result_path):
         f"<td>{html.escape(label)}</td>"
         f"<td>{result.get('n_steps')}</td>"
         f"<td>{float(result.get('relative_l2_final')):.6g}</td>"
-        f"<td>{float(result.get('spectral_error_mean')):.6g}</td>"
+        f"<td>{float(spectral_headline(result)):.6g}</td>"
         f"<td>{float(rho_max):.6g}</td>"
         "</tr>"
     )
@@ -87,11 +95,12 @@ def build(args):
     phase1_rows = ""
     if phase1:
         for row in phase1["rows"]:
+            spec = row.get("spectral_weighted_mean", row.get("spectral_error_mean"))
             phase1_rows += (
                 "<tr>"
                 f"<td>{html.escape(row['label'])}</td>"
                 f"<td>{float(row['relative_l2_final']):.6g}</td>"
-                f"<td>{float(row['spectral_error_mean']):.6g}</td>"
+                f"<td>{float(spec):.6g}</td>"
                 f"<td>{float(row['rho_max']):.6g}</td>"
                 "</tr>"
             )
@@ -133,11 +142,12 @@ def build(args):
     phase5_rows = ""
     if phase5_data:
         for row in phase5_data["rows"]:
+            spec = row.get("spectral_weighted_mean", row.get("spectral_error_mean"))
             phase5_rows += (
                 "<tr>"
                 f"<td>{html.escape(row['label'])}</td>"
                 f"<td>{float(row['relative_l2_final']):.6g}</td>"
-                f"<td>{float(row['spectral_error_mean']):.6g}</td>"
+                f"<td>{float(spec):.6g}</td>"
                 f"<td>{float(row['rho_max']):.6g}</td>"
                 "</tr>"
             )
