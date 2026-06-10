@@ -36,16 +36,43 @@ live outside Git. Reproduce it with the commands below.
 | gs_worms_fixed | 0.40565 | 906.855 | 1.76428 |
 | gs_worms_learned | 0.422054 | 21.0402 | 0.793219 |
 
-## Phase 4 Convergence Probe
+## Phase 4 Convergence Probe (v2 protocol)
 
-The learned model does not show clean cross-grid convergence under the current
-dx-aware interpretation.
+Re-run under the corrected per-component dx-aware protocol
+(`diagnostics_v2.DxAwareNCAv2`, both residual policies — see
+`docs/convergence_protocol.md`). The previously reported dx-aware slope of
+−0.61 was an artifact of the v1 dominant-order scaling and is **superseded**;
+full numbers in `results/phase4_v2_convergence.json`.
 
-| model | naive slope | dx-aware slope |
-|---|---:|---:|
-| learned | 0.0946206 | -0.610867 |
+Final relative L2, mean over 3 solver seeds, 64-frame rollout (learned model):
 
-![Learned convergence](docs/assets/learned_convergence.png)
+| store N | dx | naive | v2 freeze | v2 drop |
+|---:|---:|---:|---:|---:|
+| 32 | 2.0 | 0.486 | 0.446 | 0.634 |
+| 64 | 1.0 | 0.229 | 0.229 | 0.636 |
+| 128 | 0.5 | 0.489 | 0.367 | 0.636 |
+| 256 | 0.25 | 0.597 | diverged | diverged |
+
+![Phase 4 v2 convergence](docs/assets/phase4_v2_convergence.png)
+
+Findings:
+
+- **No grid convergence**, and the statement is **residual-limited**: the two
+  residual policies disagree everywhere. `drop` already sits at L2 ≈ 0.64 at
+  ratio = 1 (where `freeze` reproduces the base model exactly), so most of the
+  learned model's function lives in the residual outside the
+  {identity, ∂x, ∂y, Laplacian} span — max kernel `rel_residual` = 0.87
+  (per-kernel breakdown in the results JSON `kernel_report`).
+- Error is minimized at the training resolution for every protocol — a
+  distribution-match artifact that a naive sweep would misread as an optimum.
+- Refinement past dx = 0.5 makes the dx-aware model linearly unstable. This is
+  expected: one NCA step spans a fixed dt_frame = 8, so the scaled Laplacian
+  components grow as ratio² while dt stays put — *any* explicit scheme at
+  dt = 8, dx = 0.25 would diverge for these diffusivities. The protocol probes
+  spatial refinement only.
+- The fixed-stencil model (residual exactly 0) is cleaner but diverges already
+  at dx = 0.5; its nominal v2 slope (+0.70) rests on the two stable points
+  only and should not be quoted as a convergence order.
 
 ## Phase 5 Extrapolation
 
