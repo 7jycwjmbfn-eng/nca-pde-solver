@@ -1,0 +1,26 @@
+{
+  "checkpoint": "E:\\NCA_PDE_Solver\\phase1_param_scan\\checkpoints\\gs_worms_learned_rollout.safetensors",
+  "data": "E:\\NCA_PDE_Solver\\phase_worms_stats\\gs_worms_long_s117.h5",
+  "rollout_steps": 256,
+  "tail_frames": 8,
+  "final_relative_l2": 0.3646688759326935,
+  "thresholds": {
+    "wavelength_rel_err": 0.1,
+    "spectrum_corr": 0.9
+  },
+  "per_channel": {
+    "u": {
+      "dominant_wavelength_pred": 1.4366613966964776,
+      "dominant_wavelength_truth": 12.929952570268297,
+      "wavelength_rel_err": 0.8888888888888888,
+      "spectrum_corr": -0.02530923215623619
+    },
+    "v": {
+      "dominant_wavelength_pred": 1.4366613966964776,
+      "dominant_wavelength_truth": 12.929952570268297,
+      "wavelength_rel_err": 0.8888888888888888,
+      "spectrum_corr": -0.11782750815959815
+    }
+  },
+  "verdict": "learning failure in this regime"
+}

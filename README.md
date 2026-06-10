@@ -61,6 +61,31 @@ The spots/worms parameter sets have no non-trivial homogeneous steady state
 (F < 4(F+k)^2), so the dispersion band error is defined only for the base
 parameter set; see the stability section below.
 
+### Worms regime: retried with pattern statistics — verdict stands, failure
+
+Pointwise L2 (~0.42) alone cannot distinguish "failed to learn" from
+"trajectory decorrelated but statistics correct" in an initial-condition
+sensitive regime, so the worms case was retried with the decisive test
+(`experiments/phase_worms_stats.py`): a 256-frame rollout, comparing
+radially averaged power spectra of the last 8 frames
+(`diagnostics_v2.pattern_statistics`).
+
+| channel | wavelength rel err | spectrum corr | thresholds |
+|---|---:|---:|---|
+| u | 0.889 | -0.025 | < 0.1 / > 0.9 |
+| v | 0.889 | -0.118 | < 0.1 / > 0.9 |
+
+![Worms pattern statistics](docs/assets/worms_pattern_stats.png)
+
+The truth's pattern peak at k ≈ 0.5 is entirely absent from the NCA's
+long-rollout state; instead the model sustains broadband power that *rises*
+toward the grid scale — consistent with the under-damped high wavenumbers
+seen in the dispersion overlay. Verdict: **genuine learning failure in this
+regime**, not benign decorrelation (full numbers in
+`results/phase_worms_stats.json`). `gs_worms_fixed` remains the separate
+known-bad case (trivial-state rho_max = 1.76): a useful demonstration that
+the diagnostics flag a bad model.
+
 ## Phase 4 Convergence Probe (v2 protocol)
 
 Re-run under the corrected per-component dx-aware protocol
