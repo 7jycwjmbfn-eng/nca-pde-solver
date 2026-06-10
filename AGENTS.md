@@ -31,7 +31,10 @@ perception_channel_index = channel_idx * K + kernel_idx
   image-quality metrics.
 - Rollout training must use random bounded rollout length, gradient clipping,
   and a state pool.
-- Convergence tests must use `DxAwareNCA` or an explicitly dx-aware protocol.
+- Convergence tests must use `diagnostics_v2.DxAwareNCAv2` (run both residual
+  policies) or an explicitly dx-aware protocol. See
+  `docs/convergence_protocol.md` for why naive cross-resolution testing and
+  the v1 dominant-order scaling are both invalid.
 
 ## Local Storage
 

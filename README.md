@@ -105,6 +105,8 @@ python train.py `
 - `evaluate.py`: checkpoint evaluation and diagnostic export.
 - `viz.py`: plots and GIF generation.
 - `experiments/`: reproducible phase scripts.
+- `docs/convergence_protocol.md`: why naive cross-grid testing of an NCA is
+  meaningless and how the dx-aware v2 protocol works.
 - `docs/assets/`: first-run diagnostic figures.
 - `results/`: first-run summary JSON/Markdown.
 
