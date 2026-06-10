@@ -7,21 +7,34 @@
 body{font-family:Arial,sans-serif;max-width:1040px;margin:32px auto;line-height:1.45;color:#222}
 img{max-width:100%;height:auto;border:1px solid #ddd;margin:8px 0 24px}
 code{background:#eee;padding:1px 4px}
+p.note{background:#f6f3e8;border-left:4px solid #b08d00;padding:8px 12px}
 </style>
 </head>
 <body>
 <h1>NCA-as-PDE-Solver Results</h1>
-<p>First-run diagnostic figures committed with the source. Generated data and
-model checkpoints are intentionally excluded from Git.</p>
+<p>Round-2 diagnostic figures committed with the source. Generated data and
+model checkpoints are intentionally excluded from Git. Numbers and verdicts
+live in the repository README and <code>results/</code>.</p>
+
 <h2>Best Learned Rollout</h2>
 <img src="assets/best_rollout_l2.png" alt="Best rollout L2">
-<img src="assets/best_spectral_error.png" alt="Best spectral error">
 <img src="assets/learned_kernels.png" alt="Learned kernels">
+
+<h2>Stability: Dispersion Overlay (replaces rho_max)</h2>
+<p>NCA per-step growth factor vs the true dispersion growth factor at the
+non-trivial steady state; band_error 0.169.</p>
+<img src="assets/dispersion_overlay.png" alt="Dispersion overlay">
 <img src="assets/learned_von_neumann.png" alt="Learned von Neumann">
+
+<h2>Grid Convergence (v2 protocol)</h2>
+<p class="note">The v1 convergence figures and the dx-aware slope of -0.61
+are superseded; see <code>docs/convergence_protocol.md</code>.</p>
+<img src="assets/phase4_v2_convergence.png" alt="Phase 4 v2 convergence">
+
+<h2>Worms Regime: Pattern Statistics Verdict</h2>
+<img src="assets/worms_pattern_stats.png" alt="Worms pattern statistics">
+
 <h2>Fixed Model Failure Mode</h2>
 <img src="assets/fixed_von_neumann.png" alt="Fixed von Neumann">
-<h2>Grid Convergence</h2>
-<img src="assets/learned_convergence.png" alt="Learned convergence">
-<img src="assets/fixed_convergence.png" alt="Fixed convergence">
 </body>
 </html>
