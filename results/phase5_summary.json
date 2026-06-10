@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "label": "base_on_spots",
+      "relative_l2_final": 0.5312905311584473,
+      "spectral_error_mean": 3.4973559379577637,
+      "rho_max": 0.9233787404516771
+    },
+    {
+      "label": "base_on_worms",
+      "relative_l2_final": 0.6363605260848999,
+      "spectral_error_mean": 0.7387912273406982,
+      "rho_max": 0.9233787404516771
+    }
+  ]
+}

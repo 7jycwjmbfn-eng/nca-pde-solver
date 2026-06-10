@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.safetensors
+E:/
+outputs/
+runs/
+checkpoints/
+data/generated/

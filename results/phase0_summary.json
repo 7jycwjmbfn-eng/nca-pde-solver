@@ -1,0 +1,69 @@
+{
+  "best_checkpoint": "outputs/phase0_full/checkpoints/nca_learned_det_rollout_long.safetensors",
+  "best_eval_dir": "outputs/phase0_full/eval_learned_det_rollout_long_128",
+  "rows": [
+    {
+      "name": "fixed_stoch_one",
+      "steps": 96,
+      "relative_l2_final": 7517540864.0,
+      "spectral_error_mean": 3.6342042188885946e+23,
+      "rho_max": 3.7021866536538024,
+      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_fixed_onestep.safetensors",
+      "eval_dir": "outputs\\phase0_full\\eval_fixed_onestep"
+    },
+    {
+      "name": "fixed_det_one",
+      "steps": 96,
+      "relative_l2_final": 3990534750208.0,
+      "spectral_error_mean": 3.200183427087155e+29,
+      "rho_max": 1.472083165632486,
+      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_fixed_det_onestep.safetensors",
+      "eval_dir": "outputs\\phase0_full\\eval_fixed_det_onestep"
+    },
+    {
+      "name": "fixed_det_rollout",
+      "steps": 96,
+      "relative_l2_final": 0.37621167302131653,
+      "spectral_error_mean": 108.33485412597656,
+      "rho_max": 3.5063742345741185,
+      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_fixed_det_rollout_long.safetensors",
+      "eval_dir": "outputs\\phase0_full\\eval_fixed_det_rollout_long"
+    },
+    {
+      "name": "learned_stoch_one",
+      "steps": 96,
+      "relative_l2_final": 0.5342679023742676,
+      "spectral_error_mean": 43.12554168701172,
+      "rho_max": 0.8937750943255303,
+      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_onestep.safetensors",
+      "eval_dir": "outputs\\phase0_full\\eval_learned_onestep"
+    },
+    {
+      "name": "learned_det_one",
+      "steps": 96,
+      "relative_l2_final": 0.5089954137802124,
+      "spectral_error_mean": 69.38809204101562,
+      "rho_max": 0.909230568316626,
+      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_det_onestep.safetensors",
+      "eval_dir": "outputs\\phase0_full\\eval_learned_det_onestep"
+    },
+    {
+      "name": "learned_det_rollout",
+      "steps": 96,
+      "relative_l2_final": 0.37631168961524963,
+      "spectral_error_mean": 0.9169607162475586,
+      "rho_max": 0.9238821395555092,
+      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors",
+      "eval_dir": "outputs\\phase0_full\\eval_learned_det_rollout_long"
+    },
+    {
+      "name": "learned_det_rollout_128",
+      "steps": 128,
+      "relative_l2_final": 0.36405426263809204,
+      "spectral_error_mean": 1.127010703086853,
+      "rho_max": 0.9238821395555092,
+      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors",
+      "eval_dir": "outputs\\phase0_full\\eval_learned_det_rollout_long_128"
+    }
+  ]
+}

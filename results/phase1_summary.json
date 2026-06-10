@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "label": "gs_spots_fixed",
+      "result_path": "outputs\\phase1_param_scan\\eval\\gs_spots_fixed\\results.json",
+      "relative_l2_final": 0.009038630872964859,
+      "spectral_error_mean": 77.76364135742188,
+      "rho_max": 0.8202657923128438
+    },
+    {
+      "label": "gs_spots_learned",
+      "result_path": "outputs\\phase1_param_scan\\eval\\gs_spots_learned\\results.json",
+      "relative_l2_final": 0.007997478358447552,
+      "spectral_error_mean": 12.859867095947266,
+      "rho_max": 0.8364001359625666
+    },
+    {
+      "label": "gs_worms_fixed",
+      "result_path": "outputs\\phase1_param_scan\\eval\\gs_worms_fixed\\results.json",
+      "relative_l2_final": 0.4056498110294342,
+      "spectral_error_mean": 906.8553466796875,
+      "rho_max": 1.7642761234892053
+    },
+    {
+      "label": "gs_worms_learned",
+      "result_path": "outputs\\phase1_param_scan\\eval\\gs_worms_learned\\results.json",
+      "relative_l2_final": 0.4220539331436157,
+      "spectral_error_mean": 21.040205001831055,
+      "rho_max": 0.7932193376212414
+    }
+  ]
+}

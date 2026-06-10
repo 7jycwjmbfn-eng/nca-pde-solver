@@ -1,0 +1,20 @@
+solver: gray_scott
+out_path: outputs/data/gray_scott_N64_full.h5
+n_traj: 32
+seed: 0
+
+# High-resolution truth solve, then block-average downsample to store_N.
+solve_N: 128
+store_N: 64
+solve_dx: 0.5
+store_dx: 1.0
+solve_dt: 0.5
+store_dt: 8.0
+steps: 2048
+
+params:
+  Du: 0.16
+  Dv: 0.08
+  F: 0.04
+  k: 0.06
+  n_seed_blocks: 3
