@@ -1,98 +1,48 @@
 # NCA-as-PDE-Solver
 
-Train a Neural Cellular Automata (NCA) model to reproduce reaction-diffusion
-PDE trajectories, then audit the trained local update rule as a learned
-numerical discretization scheme.
+Train a Neural Cellular Automata (NCA) to reproduce reaction-diffusion PDE
+trajectories — then audit the trained local update rule **as a numerical
+discretization scheme**: what operator did it learn, is it stable, does it
+converge under grid refinement, where does its error live in spectrum?
 
-This repository is intentionally about numerical behavior, not visual pattern
-quality. The main diagnostics are relative L2 error, spectral error, operator
-extraction, von Neumann growth, and grid-convergence probes.
+This repository is about numerical behavior, not visual pattern quality.
 
-## Current Result
+## Headline results
 
-Best current checkpoint from the local run:
+**1. In the spots regime, a tiny NCA is a genuinely usable surrogate solver.**
 
-```text
-learned perception + deterministic update + rollout long fine-tune
-```
+| model | final relative L2 (64 steps) | spectral err v2 (weighted) |
+|---|---:|---:|
+| gs_spots_fixed   | **0.0090** | 0.0105 |
+| gs_spots_learned | **0.0080** | 0.0082 |
 
-The checkpoint itself is not committed because generated model artifacts should
-live outside Git. Reproduce it with the commands below.
+Sub-1% pointwise error over the rollout, from a network with ~10k parameters
+stepping only local 3×3 neighborhoods. For this regime the answer to "can an
+NCA serve as a reaction-diffusion integrator" is simply yes.
 
-| eval | steps | final relative L2 | spectral err v2 (weighted) | dispersion band error |
-|---|---:|---:|---:|---:|
-| best learned rollout | 128 | 0.364054 | 0.0716 | 0.1689 |
+**2. The NCA does not rediscover the Laplacian.**
 
-![Best rollout error](docs/assets/best_rollout_l2.png)
 ![Learned kernels](docs/assets/learned_kernels.png)
-![Learned von Neumann spectrum](docs/assets/learned_von_neumann.png)
 
-### Stability: dispersion overlay, not rho_max
+Given freely learnable perception kernels, the trained model does **not**
+converge to the classical differential stencils. Kernel 0 stays at its
+identity initialization; the remaining kernels settle into diffuse mixed
+stencils with large residuals outside the span of
+{identity, ∂x, ∂y, Laplacian} — per-kernel `rel_residual` up to **0.87**
+(`kernel_report` in `results/phase4_v2_convergence.json`). The NCA solves the
+equation with a redundant, non-canonical basis — accuracy without
+interpretability. This is the kind of statement the diagnostics here exist to
+make quantitative.
 
-A single max growth factor is not a quality score for a pattern-forming
-system — the *truth* is linearly unstable at pattern wavenumbers. The
-meaningful check is the NCA per-step growth factor rho(k) overlaid on the
-true dispersion growth factor exp(lambda(k) * dt_frame) at the non-trivial
-steady state (0.5, 0.2):
+**3. No grid convergence — and the statement is residual-limited.**
 
-![Dispersion overlay](docs/assets/dispersion_overlay.png)
-
-The trained NCA reproduces the qualitative picture — an unstable band at low
-k, damping at high k — with `band_error = 0.169` over the union of unstable
-bands: it underestimates peak growth (1.035 per frame vs the true 1.241),
-shifts the most-unstable wavenumber up, and damps high wavenumbers far less
-than the PDE (rho ~ 0.58 at k = pi vs ~ 0 for the truth). rho_max at the
-trivial state remains as a secondary field in the eval JSON.
-
-## Phase 1 Parameter Scan
-
-Recomputed with `diagnostics_v2.spectral_error_v2` (the v1 per-band relative
-mean was dominated by near-empty bands, producing the now-deleted 906/77
-numbers). Headline metric is the truth-power-weighted mean.
-
-| model | final relative L2 | spectral err (weighted) | spectral err (median) | spectral err (masked) | rho max |
-|---|---:|---:|---:|---:|---:|
-| gs_spots_fixed | 0.00903863 | 0.0104883 | 1.81847 | 0.0872802 | 0.820266 |
-| gs_spots_learned | 0.00799748 | 0.00819119 | 0.530821 | 0.189906 | 0.8364 |
-| gs_worms_fixed | 0.40565 | 0.287508 | 14.6616 | 0.715555 | 1.76428 |
-| gs_worms_learned | 0.422054 | 0.372821 | 0.904483 | 0.775096 | 0.793219 |
-
-The spots/worms parameter sets have no non-trivial homogeneous steady state
-(F < 4(F+k)^2), so the dispersion band error is defined only for the base
-parameter set; see the stability section below.
-
-### Worms regime: retried with pattern statistics — verdict stands, failure
-
-Pointwise L2 (~0.42) alone cannot distinguish "failed to learn" from
-"trajectory decorrelated but statistics correct" in an initial-condition
-sensitive regime, so the worms case was retried with the decisive test
-(`experiments/phase_worms_stats.py`): a 256-frame rollout, comparing
-radially averaged power spectra of the last 8 frames
-(`diagnostics_v2.pattern_statistics`).
-
-| channel | wavelength rel err | spectrum corr | thresholds |
-|---|---:|---:|---|
-| u | 0.889 | -0.025 | < 0.1 / > 0.9 |
-| v | 0.889 | -0.118 | < 0.1 / > 0.9 |
-
-![Worms pattern statistics](docs/assets/worms_pattern_stats.png)
-
-The truth's pattern peak at k ≈ 0.5 is entirely absent from the NCA's
-long-rollout state; instead the model sustains broadband power that *rises*
-toward the grid scale — consistent with the under-damped high wavenumbers
-seen in the dispersion overlay. Verdict: **genuine learning failure in this
-regime**, not benign decorrelation (full numbers in
-`results/phase_worms_stats.json`). `gs_worms_fixed` remains the separate
-known-bad case (trivial-state rho_max = 1.76): a useful demonstration that
-the diagnostics flag a bad model.
-
-## Phase 4 Convergence Probe (v2 protocol)
-
-Re-run under the corrected per-component dx-aware protocol
-(`diagnostics_v2.DxAwareNCAv2`, both residual policies — see
-`docs/convergence_protocol.md`). The previously reported dx-aware slope of
-−0.61 was an artifact of the v1 dominant-order scaling and is **superseded**;
-full numbers in `results/phase4_v2_convergence.json`.
+Our first dx-aware probe scaled each learned kernel by the order of its
+*dominant* basis operator; because learned kernels are mixtures, that corrupts
+their identity components at any ratio ≠ 1 and manufactured a spurious
+negative slope (−0.61, now **superseded**). The corrected protocol
+(`diagnostics_v2.DxAwareNCAv2`, see `docs/convergence_protocol.md`) decomposes
+each kernel by least squares, scales each component by its own order, and
+recomposes — provably exact at ratio = 1.
 
 Final relative L2, mean over 3 solver seeds, 64-frame rollout (learned model):
 
@@ -105,88 +55,145 @@ Final relative L2, mean over 3 solver seeds, 64-frame rollout (learned model):
 
 ![Phase 4 v2 convergence](docs/assets/phase4_v2_convergence.png)
 
-Findings:
+The two residual policies disagree everywhere — `drop` already sits at
+L2 ≈ 0.64 at ratio = 1, where `freeze` reproduces the base model exactly — so
+most of the learned model's function lives in the residual outside the
+differential-operator span. Error bottoms at the training resolution (a
+distribution-match artifact), and refinement past dx = 0.5 is linearly
+unstable at the fixed per-frame step dt = 8, as it would be for *any*
+explicit scheme at these diffusivities. Full numbers, per-seed rows, and the
+kernel report: `results/phase4_v2_convergence.json`.
 
-- **No grid convergence**, and the statement is **residual-limited**: the two
-  residual policies disagree everywhere. `drop` already sits at L2 ≈ 0.64 at
-  ratio = 1 (where `freeze` reproduces the base model exactly), so most of the
-  learned model's function lives in the residual outside the
-  {identity, ∂x, ∂y, Laplacian} span — max kernel `rel_residual` = 0.87
-  (per-kernel breakdown in the results JSON `kernel_report`).
-- Error is minimized at the training resolution for every protocol — a
-  distribution-match artifact that a naive sweep would misread as an optimum.
-- Refinement past dx = 0.5 makes the dx-aware model linearly unstable. This is
-  expected: one NCA step spans a fixed dt_frame = 8, so the scaled Laplacian
-  components grow as ratio² while dt stays put — *any* explicit scheme at
-  dt = 8, dx = 0.25 would diverge for these diffusivities. The protocol probes
-  spatial refinement only.
-- The fixed-stencil model (residual exactly 0) is cleaner but diverges already
-  at dx = 0.5; its nominal v2 slope (+0.70) rests on the two stable points
-  only and should not be quoted as a convergence order.
+## Stability: dispersion overlay, not rho_max
 
-## Phase 5 Extrapolation
+A single max growth factor is not a quality score for a pattern-forming
+system — the *truth* is linearly unstable at pattern wavenumbers. The
+meaningful check is the NCA per-step growth factor ρ(k) overlaid on the true
+dispersion growth factor exp(λ(k)·Δt_frame) at the **non-trivial** steady
+state (0.5, 0.2):
 
-Base-parameter model evaluated on unseen Gray-Scott parameter sets
-(spectral errors recomputed with `spectral_error_v2`):
+![Dispersion overlay](docs/assets/dispersion_overlay.png)
+
+The trained NCA reproduces the qualitative picture — an unstable band at low
+k, damping at high k — with `band_error = 0.169` over the union of unstable
+bands: it underestimates peak growth (1.035 per frame vs the true 1.241),
+shifts the most-unstable wavenumber up, and damps high wavenumbers far less
+than the PDE (ρ ≈ 0.58 at k = π vs ≈ 0 for the truth). ρ_max at the trivial
+state remains a secondary field in the eval JSON.
+
+## Worms regime: retried with pattern statistics — failure confirmed
+
+Pointwise L2 (~0.42) alone cannot distinguish "failed to learn" from
+"trajectory decorrelated but statistics correct" in an initial-condition
+sensitive regime. The decisive test (`experiments/phase_worms_stats.py`):
+256-frame rollout, radially averaged power spectra of the last 8 frames
+(`diagnostics_v2.pattern_statistics`).
+
+| channel | wavelength rel err | spectrum corr | thresholds |
+|---|---:|---:|---|
+| u | 0.889 | -0.025 | < 0.1 / > 0.9 |
+| v | 0.889 | -0.118 | < 0.1 / > 0.9 |
+
+![Worms pattern statistics](docs/assets/worms_pattern_stats.png)
+
+The truth's pattern peak at k ≈ 0.5 is entirely absent; the NCA sustains
+broadband power that *rises* toward the grid scale — consistent with the
+under-damped high-k tail in the dispersion overlay. Verdict: **genuine
+learning failure in this regime**, not benign decorrelation
+(`results/phase_worms_stats.json`). `gs_worms_fixed` remains the separate
+known-bad case (trivial-state ρ_max = 1.76): a useful demonstration that the
+diagnostics flag a bad model.
+
+## Full evaluation tables
+
+Phase 1 parameter scan, recomputed with `diagnostics_v2.spectral_error_v2`
+(the v1 per-band relative mean was dominated by near-empty bands; its 906/77
+numbers are deleted). Headline metric is the truth-power-weighted mean. The
+spots/worms parameter sets admit no non-trivial homogeneous steady state
+(F < 4(F+k)²), so dispersion band error is defined only for the base set.
+
+| model | final relative L2 | spectral err (weighted) | spectral err (median) | spectral err (masked) | rho max |
+|---|---:|---:|---:|---:|---:|
+| gs_spots_fixed | 0.00903863 | 0.0104883 | 1.81847 | 0.0872802 | 0.820266 |
+| gs_spots_learned | 0.00799748 | 0.00819119 | 0.530821 | 0.189906 | 0.8364 |
+| gs_worms_fixed | 0.40565 | 0.287508 | 14.6616 | 0.715555 | 1.76428 |
+| gs_worms_learned | 0.422054 | 0.372821 | 0.904483 | 0.775096 | 0.793219 |
+
+Best base-parameter checkpoint (learned perception, deterministic update,
+rollout fine-tune), 128-step rollout: final relative L2 0.364, spectral err
+v2 (weighted) 0.0716, dispersion band error 0.169.
+
+Phase 5 extrapolation — base-parameter model on unseen Gray-Scott parameters:
 
 | model | final relative L2 | spectral err (weighted) | spectral err (median) | spectral err (masked) | rho max |
 |---|---:|---:|---:|---:|---:|
 | base_on_spots | 0.531291 | 0.365274 | 1.87328 | 4.89731 | 0.923379 |
 | base_on_worms | 0.636361 | 0.245294 | 0.394305 | 0.295154 | 0.923379 |
 
-## Install
+## How the audit works
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
+1. **Ground truth**: IMEX pseudo-spectral solvers (`solvers.py`), periodic
+   boundaries, solved on a finer grid / smaller dt and downsampled — never
+   train and evaluate against the same coarse solve.
+2. **Model**: depthwise perception (fixed differential stencils, or learned
+   3×3 kernels) + per-pixel MLP, residual update (`nca_model.py`). The
+   perception channel layout `channel*K + kernel` is a contract the
+   diagnostics rely on.
+3. **Diagnostics** (`diagnostics.py`, `diagnostics_v2.py`): operator
+   extraction, modified-wavenumber fidelity, von Neumann growth via exact
+   linearization (autograd Jacobian × kernel symbols), dx-aware convergence,
+   spectral and pattern statistics.
+
+## Reproduce (Phase 0)
+
+Linux / macOS:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python data/generate.py --config data/configs/phase0_gray_scott_full.yaml
+
+python train.py \
+  --data outputs/data/gray_scott_N64_full.h5 \
+  --out outputs/checkpoints/nca_learned_det_onestep.safetensors \
+  --mode one_step --perception learned --no-stochastic \
+  --device cuda --train-steps 5000
+
+python train.py \
+  --data outputs/data/gray_scott_N64_full.h5 \
+  --out outputs/checkpoints/nca_learned_det_rollout_long.safetensors \
+  --mode rollout --perception learned --no-stochastic \
+  --device cuda --train-steps 3000 \
+  --k-min 4 --k-max 16 --clip-grad-norm 1.0 \
+  --init-checkpoint outputs/checkpoints/nca_learned_det_onestep.safetensors
+
+python evaluate.py \
+  --checkpoint outputs/checkpoints/nca_learned_det_rollout_long.safetensors \
+  --data outputs/data/gray_scott_N64_full.h5 \
+  --out-dir outputs/eval/learned_rollout --steps 128 --device cuda
+
+python experiments/phase4_convergence_v2.py \
+  --checkpoints learned=outputs/checkpoints/nca_learned_det_rollout_long.safetensors \
+  --seeds 7,8,9 --device cuda
 ```
 
-Use `--device cuda` when a CUDA PyTorch environment is available; otherwise use
-`--device cpu` for smaller smoke runs.
+Windows (PowerShell): same flags; use `.\.venv\Scripts\python` and backtick
+line continuations.
 
-## Reproduce Phase 0
+## Repository layout
 
-```powershell
-python data\generate.py --config data\configs\phase0_gray_scott_full.yaml
-
-python train.py `
-  --data outputs\data\gray_scott_N64_full.h5 `
-  --out outputs\checkpoints\nca_learned_det_onestep.safetensors `
-  --mode one_step `
-  --perception learned `
-  --no-stochastic `
-  --device cuda `
-  --train-steps 5000
-
-python train.py `
-  --data outputs\data\gray_scott_N64_full.h5 `
-  --out outputs\checkpoints\nca_learned_det_rollout_long.safetensors `
-  --mode rollout `
-  --perception learned `
-  --no-stochastic `
-  --device cuda `
-  --train-steps 3000 `
-  --k-min 4 `
-  --k-max 16 `
-  --clip-grad-norm 1.0 `
-  --init-checkpoint outputs\checkpoints\nca_learned_det_onestep.safetensors
-```
-
-## Repository Layout
-
-- `solvers.py`: IMEX pseudo-spectral Gray-Scott and Allen-Cahn truth solvers.
-- `nca_model.py`: fixed/learned perception NCA architecture.
-- `diagnostics.py`: spectral error, operator extraction, Laplacian fidelity,
-  von Neumann growth, dx-aware wrapper.
-- `data/generate.py`: HDF5 dataset generation from configs.
-- `train.py`: one-step and rollout training.
-- `evaluate.py`: checkpoint evaluation and diagnostic export.
-- `viz.py`: plots and GIF generation.
-- `experiments/`: reproducible phase scripts.
-- `docs/convergence_protocol.md`: why naive cross-grid testing of an NCA is
-  meaningless and how the dx-aware v2 protocol works.
-- `docs/assets/`: first-run diagnostic figures.
-- `results/`: first-run summary JSON/Markdown.
+- `solvers.py` — IMEX pseudo-spectral Gray-Scott / Allen-Cahn truth solvers
+- `nca_model.py` — fixed/learned perception NCA
+- `diagnostics.py` — v1 diagnostics (operator extraction, von Neumann, …)
+- `diagnostics_v2.py` — corrected convergence protocol, robust spectral
+  metric, dispersion overlay, pattern statistics
+- `data/generate.py` — config-driven HDF5 generation (fine-solve → downsample)
+- `train.py` / `evaluate.py` / `viz.py` — training, evaluation, figures
+- `experiments/` — reproducible phase scripts
+- `docs/convergence_protocol.md` — why naive cross-grid testing of an NCA is
+  meaningless (the stencil has dx baked in) and what to do instead
+- `results/` — committed summary JSON/Markdown for each phase
 
 ## License
 
