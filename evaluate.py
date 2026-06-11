@@ -16,7 +16,7 @@ from diagnostics import (
     von_neumann_growth,
 )
 from diagnostics_v2 import dispersion_comparison, spectral_error_v2
-from nca_model import NCA
+from nca_basis import build_model
 from viz import (
     save_dispersion_overlay,
     save_laplacian_fidelity_plot,
@@ -113,7 +113,7 @@ def evaluate(args):
 
     ckpt = load_checkpoint(args.checkpoint, device)
     model_config = ckpt["model_config"]
-    model = NCA(**model_config).to(device)
+    model = build_model(model_config).to(device)
     model.load_state_dict(ckpt["state_dict"])
     model.eval()
 

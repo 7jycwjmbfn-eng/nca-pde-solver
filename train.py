@@ -10,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from nca_model import NCA
+from nca_basis import build_model
 
 
 DEFAULT_OUTPUT_ROOT = Path("outputs")
@@ -173,7 +173,7 @@ def train(args):
         stochastic=args.stochastic,
         fire_rate=args.fire_rate,
     )
-    model = NCA(**model_config).to(device)
+    model = build_model(model_config).to(device)
     if args.init_checkpoint:
         state_dict = load_init_state(args.init_checkpoint, device)
         model.load_state_dict(state_dict)
@@ -234,7 +234,9 @@ def parse_args(argv=None):
         help="Checkpoint path. Prefer a non-C drive for large runs.",
     )
     parser.add_argument("--mode", choices=["one_step", "rollout"], default="one_step")
-    parser.add_argument("--perception", choices=["fixed", "learned"], default="fixed")
+    parser.add_argument(
+        "--perception", choices=["fixed", "learned", "basis"], default="fixed"
+    )
     parser.add_argument("--n-learned-kernels", type=int, default=4)
     parser.add_argument("--hidden", type=int, default=128)
     parser.add_argument("--dt-nca", type=float, default=1.0)

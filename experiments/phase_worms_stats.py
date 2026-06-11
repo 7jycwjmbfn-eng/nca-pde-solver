@@ -31,7 +31,7 @@ from data.generate import write_dataset  # noqa: E402
 from diagnostics import relative_l2  # noqa: E402
 from diagnostics_v2 import pattern_statistics, radial_power_spectrum  # noqa: E402
 from evaluate import choose_device, load_checkpoint  # noqa: E402
-from nca_model import NCA  # noqa: E402
+from nca_basis import build_model  # noqa: E402
 
 import matplotlib  # noqa: E402
 
@@ -74,7 +74,7 @@ def run(args):
         dx = float(f.attrs["dx"])
 
     ckpt = load_checkpoint(args.checkpoint, device)
-    model = NCA(**ckpt["model_config"]).to(device)
+    model = build_model(ckpt["model_config"]).to(device)
     model.load_state_dict(ckpt["state_dict"])
     model.eval()
 

@@ -35,7 +35,7 @@ from data.generate import write_dataset  # noqa: E402
 from diagnostics import relative_l2  # noqa: E402
 from diagnostics_v2 import DxAwareNCAv2  # noqa: E402
 from evaluate import load_checkpoint  # noqa: E402
-from nca_model import NCA  # noqa: E402
+from nca_basis import build_model  # noqa: E402
 
 import matplotlib  # noqa: E402
 
@@ -117,7 +117,7 @@ def loglog_slope(dx_values, errors):
 
 def evaluate_checkpoint(label, ckpt_path, args, device, data_root):
     ckpt = load_checkpoint(ckpt_path, device)
-    model = NCA(**ckpt["model_config"]).to(device)
+    model = build_model(ckpt["model_config"]).to(device)
     model.load_state_dict(ckpt["state_dict"])
     model.eval()
 

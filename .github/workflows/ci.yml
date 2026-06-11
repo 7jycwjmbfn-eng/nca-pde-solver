@@ -24,3 +24,4 @@ jobs:
         run: |
           python diagnostics.py
           python diagnostics_v2.py
+          python nca_basis.py
