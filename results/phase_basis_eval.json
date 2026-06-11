@@ -1,6 +1,6 @@
 {
-  "checkpoint": "E:\\NCA_PDE_Solver\\phase_basis\\checkpoints\\nca_basis_det_rollout_long.safetensors",
-  "data": "E:\\NCA_PDE_Solver\\phase0_full\\data\\gray_scott_N64_full.h5",
+  "checkpoint": "outputs/phase_basis/checkpoints/nca_basis_det_rollout_long.safetensors",
+  "data": "outputs/phase0_full/data/gray_scott_N64_full.h5",
   "data_attrs": {
     "boundary": "periodic",
     "dt": 8.0,

@@ -1,5 +1,9 @@
 # UPGRADE_TASKS.md — 第二轮迭代任务（给 Codex / Claude Code）
 
+> **状态：T1–T7 已全部完成入库（2026-06）**，结论见 README 与 `results/`。
+> 本文件保留作过程档案；后续追加实验（基底约束、dt 扫描、Allen-Cahn、
+> worms 营救）同样已完成。
+
 前提：`diagnostics_v2.py` 已入库（含自验 smoke test，直接 `python diagnostics_v2.py`
 可跑）。本清单按优先级排，每项带验收标准。完成一项跑一项，不要攒。
 

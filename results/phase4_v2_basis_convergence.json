@@ -17,7 +17,7 @@
   },
   "models": {
     "basis": {
-      "checkpoint": "E:\\NCA_PDE_Solver\\phase_basis\\checkpoints\\nca_basis_det_rollout_long.safetensors",
+      "checkpoint": "outputs/phase_basis/checkpoints/nca_basis_det_rollout_long.safetensors",
       "dx_train": 1.0,
       "max_rel_residual": 0.0,
       "kernel_report": [

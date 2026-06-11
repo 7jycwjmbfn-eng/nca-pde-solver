@@ -208,8 +208,8 @@ def evaluate(args):
             von_neumann_status = f"failed: {exc}"
 
     results = {
-        "checkpoint": str(Path(args.checkpoint).resolve()),
-        "data": str(Path(args.data).resolve()),
+        "checkpoint": Path(args.checkpoint).as_posix(),
+        "data": Path(args.data).as_posix(),
         "data_attrs": data_attrs,
         "model_config": model_config,
         "traj": traj_idx,

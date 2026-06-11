@@ -103,8 +103,8 @@ def run(args):
     )
 
     result = {
-        "checkpoint": str(Path(args.checkpoint).resolve()),
-        "data": str(data_path.resolve()),
+        "checkpoint": Path(args.checkpoint).as_posix(),
+        "data": data_path.as_posix(),
         "rollout_steps": args.steps,
         "tail_frames": tail,
         "final_relative_l2": float(relative_l2(pred[-1], truth[-1])),

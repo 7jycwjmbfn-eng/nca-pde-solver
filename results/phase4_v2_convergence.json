@@ -17,7 +17,7 @@
   },
   "models": {
     "learned": {
-      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors",
+      "checkpoint": "outputs/phase0_full/checkpoints/nca_learned_det_rollout_long.safetensors",
       "dx_train": 1.0,
       "max_rel_residual": 0.8704,
       "kernel_report": [
@@ -372,7 +372,7 @@
       }
     },
     "fixed": {
-      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_fixed_det_rollout_long.safetensors",
+      "checkpoint": "outputs/phase0_full/checkpoints/nca_fixed_det_rollout_long.safetensors",
       "dx_train": 1.0,
       "max_rel_residual": 0.0,
       "kernel_report": [

@@ -1,6 +1,6 @@
 {
-  "checkpoint": "E:\\NCA_PDE_Solver\\phase1_param_scan\\checkpoints\\gs_worms_learned_rollout.safetensors",
-  "data": "E:\\NCA_PDE_Solver\\phase_worms_stats\\gs_worms_long_s117.h5",
+  "checkpoint": "outputs/phase1_param_scan/checkpoints/gs_worms_learned_rollout.safetensors",
+  "data": "outputs/phase_worms_stats/gs_worms_long_s117.h5",
   "rollout_steps": 256,
   "tail_frames": 8,
   "final_relative_l2": 0.3646688759326935,

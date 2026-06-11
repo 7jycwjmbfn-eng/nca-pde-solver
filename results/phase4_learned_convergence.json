@@ -1,12 +1,12 @@
 {
-  "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors",
+  "checkpoint": "outputs/phase0_full/checkpoints/nca_learned_det_rollout_long.safetensors",
   "dx_train": 1.0,
   "steps": 64,
   "rows": [
     {
       "store_N": 32,
       "dx": 2.0,
-      "data": "outputs\\phase4_convergence\\data\\gray_scott_N32.h5",
+      "data": "outputs/phase4_convergence/data/gray_scott_N32.h5",
       "naive_final_l2": 0.49307090044021606,
       "dxaware_final_l2": 0.4087095558643341,
       "naive_mean_l2": 0.2733895182609558,
@@ -15,7 +15,7 @@
     {
       "store_N": 64,
       "dx": 1.0,
-      "data": "outputs\\phase4_convergence\\data\\gray_scott_N64.h5",
+      "data": "outputs/phase4_convergence/data/gray_scott_N64.h5",
       "naive_final_l2": 0.20007279515266418,
       "dxaware_final_l2": 0.20007279515266418,
       "naive_mean_l2": 0.11665967106819153,
@@ -24,7 +24,7 @@
     {
       "store_N": 128,
       "dx": 0.5,
-      "data": "outputs\\phase4_convergence\\data\\gray_scott_N128.h5",
+      "data": "outputs/phase4_convergence/data/gray_scott_N128.h5",
       "naive_final_l2": 0.43245619535446167,
       "dxaware_final_l2": 0.9532203078269958,
       "naive_mean_l2": 0.25140464305877686,

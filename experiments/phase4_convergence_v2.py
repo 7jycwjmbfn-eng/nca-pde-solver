@@ -189,7 +189,7 @@ def evaluate_checkpoint(label, ckpt_path, args, device, data_root):
             )
 
     return {
-        "checkpoint": str(Path(ckpt_path).resolve()),
+        "checkpoint": Path(ckpt_path).as_posix(),
         "dx_train": dx_train,
         "max_rel_residual": wrap_freeze.max_rel_residual(),
         "kernel_report": wrap_freeze.kernel_report,

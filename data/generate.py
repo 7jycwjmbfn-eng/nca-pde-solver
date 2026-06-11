@@ -54,9 +54,11 @@ def block_average_downsample(traj, store_N):
 
 
 def normalized_paths(cfg):
+    # out_path is taken as written (relative paths resolve against the
+    # working directory). The old behavior prefixed relative paths with
+    # "outputs/", which silently turned "outputs/data/x.h5" into
+    # "outputs/outputs/data/x.h5" and broke the README reproduction flow.
     out_path = Path(cfg.get("out_path", DEFAULT_OUTPUT_ROOT / "data" / "dataset.h5"))
-    if not out_path.is_absolute():
-        out_path = DEFAULT_OUTPUT_ROOT / out_path
     out_path.parent.mkdir(parents=True, exist_ok=True)
     return out_path
 
