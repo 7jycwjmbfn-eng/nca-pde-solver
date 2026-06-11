@@ -34,6 +34,17 @@ equation with a redundant, non-canonical basis — accuracy without
 interpretability. This is the kind of statement the diagnostics here exist to
 make quantitative.
 
+The follow-up experiment makes the trade-off explicit. `nca_basis.BasisNCA`
+*forces* every kernel into the basis span (learnable coefficients over the
+four stencils, residual zero by construction; same recipe, same data). The
+constrained model is fully interpretable — coefficients land on
+identity + Laplacian with |c_∂x|, |c_∂y| < 0.005, i.e. it discovers isotropic
+diffusion structure — and its dispersion peak growth is *closer* to the truth
+(1.204 vs true 1.241, against 1.035 for the free model). But held-out
+64-frame error rises from 0.23 to 0.56 (`results/phase_basis_eval.json`).
+The off-span residual carries real function: interpretability costs roughly
+2.4× in pointwise accuracy here.
+
 **3. No grid convergence — and the statement is residual-limited.**
 
 Our first dx-aware probe scaled each learned kernel by the order of its
@@ -63,6 +74,17 @@ distribution-match artifact), and refinement past dx = 0.5 is linearly
 unstable at the fixed per-frame step dt = 8, as it would be for *any*
 explicit scheme at these diffusivities. Full numbers, per-seed rows, and the
 kernel report: `results/phase4_v2_convergence.json`.
+
+The basis-constrained model removes the caveat: with residual zero by
+construction the dx-aware protocol is exact (`freeze` ≡ `drop`), and the
+verdict is unchanged — error is *flat* in dx over the stable window
+(slope ≈ 0) and the model still diverges at ratio ≥ 2
+(`results/phase4_v2_basis_convergence.json`,
+`docs/assets/phase4_v2_basis_convergence.png`). **The no-convergence
+conclusion is therefore not residual-limited**: an NCA whose step is locked
+to one stored frame is simply not a convergent spatial discretization —
+refinement at fixed dt_frame is structurally unstable, exactly as explicit
+stability analysis predicts.
 
 ## Stability: dispersion overlay, not rho_max
 
@@ -103,6 +125,13 @@ learning failure in this regime**, not benign decorrelation
 (`results/phase_worms_stats.json`). `gs_worms_fixed` remains the separate
 known-bad case (trivial-state ρ_max = 1.76): a useful demonstration that the
 diagnostics flag a bad model.
+
+Rescue attempt (suggested by the diagnosis): retraining with a spectral loss
+term. Weight 0.25 lifts the long-rollout spectrum correlation from ≈ −0.1 to
+0.54/0.77 (u/v) — directionally right, but far below the 0.9 threshold and
+the dominant wavelength stays wrong; weight 1.0 over-weights the spectrum and
+regresses to negative correlation. The failure verdict is robust to this
+intervention (`results/phase_worms_rescue.json`).
 
 ## Full evaluation tables
 
@@ -185,6 +214,8 @@ line continuations.
 
 - `solvers.py` — IMEX pseudo-spectral Gray-Scott / Allen-Cahn truth solvers
 - `nca_model.py` — fixed/learned perception NCA
+- `nca_basis.py` — basis-constrained perception (`BasisNCA`, zero residual by
+  construction) and the `build_model` factory
 - `diagnostics.py` — v1 diagnostics (operator extraction, von Neumann, …)
 - `diagnostics_v2.py` — corrected convergence protocol, robust spectral
   metric, dispersion overlay, pattern statistics

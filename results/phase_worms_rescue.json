@@ -1,0 +1,59 @@
+{
+  "question": "can a spectral loss term rescue the worms regime?",
+  "protocol": "phase1 training recipe (one_step 2500 + rollout 1500, seed 17) with --spectral-loss-weight; judged by experiments/phase_worms_stats.py (256-frame rollout, last-8-frame spectra, thresholds wl_err<0.1 corr>0.9)",
+  "attempts": [
+    {
+      "spectral_loss_weight": 0.25,
+      "final_relative_l2": 0.37512436509132385,
+      "per_channel": {
+        "u": {
+          "dominant_wavelength_pred": 30.169889330626027,
+          "dominant_wavelength_truth": 12.929952570268297,
+          "wavelength_rel_err": 1.3333333333333333,
+          "spectrum_corr": 0.767538123883042
+        },
+        "v": {
+          "dominant_wavelength_pred": 3.935202956168612,
+          "dominant_wavelength_truth": 12.929952570268297,
+          "wavelength_rel_err": 0.6956521739130436,
+          "spectrum_corr": 0.5409914191704205
+        }
+      },
+      "verdict": "learning failure in this regime"
+    },
+    {
+      "spectral_loss_weight": 1.0,
+      "final_relative_l2": 0.44327351450920105,
+      "per_channel": {
+        "u": {
+          "dominant_wavelength_pred": 1.4366613966964776,
+          "dominant_wavelength_truth": 12.929952570268297,
+          "wavelength_rel_err": 0.8888888888888888,
+          "spectrum_corr": -0.11682282561307113
+        },
+        "v": {
+          "dominant_wavelength_pred": 1.4366613966964776,
+          "dominant_wavelength_truth": 12.929952570268297,
+          "wavelength_rel_err": 0.8888888888888888,
+          "spectrum_corr": -0.4401415300597462
+        }
+      },
+      "verdict": "learning failure in this regime"
+    }
+  ],
+  "baseline_weight_0": {
+    "u": {
+      "dominant_wavelength_pred": 1.4366613966964776,
+      "dominant_wavelength_truth": 12.929952570268297,
+      "wavelength_rel_err": 0.8888888888888888,
+      "spectrum_corr": -0.02530923215623619
+    },
+    "v": {
+      "dominant_wavelength_pred": 1.4366613966964776,
+      "dominant_wavelength_truth": 12.929952570268297,
+      "wavelength_rel_err": 0.8888888888888888,
+      "spectrum_corr": -0.11782750815959815
+    }
+  },
+  "conclusion": "weight 0.25 moves long-rollout spectrum correlation from ~-0.1 to 0.54/0.77 (u/v) but stays far below the 0.9 threshold with the dominant wavelength still wrong; weight 1.0 over-weights the spectrum and regresses to negative correlation. The worms failure verdict is robust to this intervention."
+}
