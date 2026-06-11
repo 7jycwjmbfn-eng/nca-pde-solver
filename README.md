@@ -86,6 +86,24 @@ to one stored frame is simply not a convergent spatial discretization —
 refinement at fixed dt_frame is structurally unstable, exactly as explicit
 stability analysis predicts.
 
+The temporal axis fails too, and in the opposite direction of a consistent
+scheme. Retraining one model per frame interval (identical recipe, same
+physical span, held-out eval at the same physical horizon T = 512;
+`experiments/phase_dt_scan.py`):
+
+| dt_frame | steps to T=512 | final L2 |
+|---:|---:|---:|
+| 16 | 32 | 0.183 |
+| 8 | 64 | 0.255 |
+| 4 | 128 | 0.589 |
+
+![Temporal refinement](docs/assets/dt_scan.png)
+
+Error *grows* as dt_frame shrinks (slope −0.84): each per-frame map is easier
+to fit, but per-step error does not shrink proportionally with dt, so taking
+4× more steps accumulates more error. Neither axis of refinement behaves like
+a convergent discretization (`results/phase_dt_scan.json`).
+
 ## Stability: dispersion overlay, not rho_max
 
 A single max growth factor is not a quality score for a pattern-forming
@@ -132,6 +150,29 @@ term. Weight 0.25 lifts the long-rollout spectrum correlation from ≈ −0.1 to
 the dominant wavelength stays wrong; weight 1.0 over-weights the spectrum and
 regresses to negative correlation. The failure verdict is robust to this
 intervention (`results/phase_worms_rescue.json`).
+
+## Allen-Cahn: the conclusions transfer
+
+A second PDE (`experiments/phase_allen_cahn.py`: Allen-Cahn, eps = 1,
+dt_frame = 1, held-out eval seed) replicates the Gray-Scott picture
+(`results/phase_allen_cahn.json`):
+
+| perception | final L2 (64 steps from structured state) | max kernel rel_residual |
+|---|---:|---:|
+| fixed | diverged | 0.0 |
+| learned | **0.166** | **0.90** |
+| basis | 0.296 | 0.0 |
+
+- The learned NCA is again a serviceable surrogate for the *deterministic*
+  propagation phase, and again does it with kernels far outside the
+  differential-operator span (rel_residual 0.90 — the non-canonical-basis
+  finding is not Gray-Scott specific).
+- The basis constraint again costs roughly 1.8× in accuracy.
+- The fixed-stencil rollout model again goes linearly unstable.
+- Evaluated from t = 0 instead, every model's pointwise L2 exceeds 1: the
+  noise-to-domains transient is initial-condition sensitive, so trajectories
+  must decorrelate — the same lesson the worms regime taught. Start
+  evaluations from a structured state (the script's default).
 
 ## Full evaluation tables
 

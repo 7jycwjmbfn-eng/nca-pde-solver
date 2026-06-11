@@ -1,0 +1,31 @@
+{
+  "protocol": {
+    "description": "one model retrained per stored-frame interval dt_frame (identical recipe, same physical span, dx=1 fixed), evaluated on a held-out seed over a fixed physical horizon",
+    "horizon": 512.0,
+    "recipe": "one_step 2500 + rollout 1500, seed 17, learned perception"
+  },
+  "rows": [
+    {
+      "dt_frame": 4.0,
+      "n_steps": 128,
+      "horizon": 512.0,
+      "final_l2": 0.588736891746521,
+      "mean_l2": 0.4287373125553131
+    },
+    {
+      "dt_frame": 8.0,
+      "n_steps": 64,
+      "horizon": 512.0,
+      "final_l2": 0.25520575046539307,
+      "mean_l2": 0.181400865316391
+    },
+    {
+      "dt_frame": 16.0,
+      "n_steps": 32,
+      "horizon": 512.0,
+      "final_l2": 0.1830112636089325,
+      "mean_l2": 0.1251746267080307
+    }
+  ],
+  "final_l2_slope_vs_dt": -0.8428452950400388
+}
