@@ -6,64 +6,71 @@
       "name": "fixed_stoch_one",
       "steps": 96,
       "relative_l2_final": 7517540864.0,
-      "spectral_error_mean": 3.6342042188885946e+23,
+      "spectral_weighted_mean": 6.45885771907072e+17,
+      "spectral_median": 1.7883479659962696e+18,
+      "band_error": 1.4819635318236306,
       "rho_max": 3.7021866536538024,
-      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_fixed_onestep.safetensors",
-      "eval_dir": "outputs\\phase0_full\\eval_fixed_onestep"
+      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_fixed_onestep.safetensors"
     },
     {
       "name": "fixed_det_one",
       "steps": 96,
       "relative_l2_final": 3990534750208.0,
-      "spectral_error_mean": 3.200183427087155e+29,
+      "spectral_weighted_mean": 1.0869028773812527e+23,
+      "spectral_median": 1.0568724247059835e+23,
+      "band_error": 1.4510447380482745,
       "rho_max": 1.472083165632486,
-      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_fixed_det_onestep.safetensors",
-      "eval_dir": "outputs\\phase0_full\\eval_fixed_det_onestep"
+      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_fixed_det_onestep.safetensors"
     },
     {
       "name": "fixed_det_rollout",
       "steps": 96,
       "relative_l2_final": 0.37621167302131653,
-      "spectral_error_mean": 108.33485412597656,
+      "spectral_weighted_mean": 0.03255116194486618,
+      "spectral_median": 7.500768184661865,
+      "band_error": 0.23620065675705032,
       "rho_max": 3.5063742345741185,
-      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_fixed_det_rollout_long.safetensors",
-      "eval_dir": "outputs\\phase0_full\\eval_fixed_det_rollout_long"
+      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_fixed_det_rollout_long.safetensors"
     },
     {
       "name": "learned_stoch_one",
       "steps": 96,
       "relative_l2_final": 0.5342679023742676,
-      "spectral_error_mean": 43.12554168701172,
+      "spectral_weighted_mean": 0.029832838103175163,
+      "spectral_median": 1.9049805402755737,
+      "band_error": 0.1481215433657013,
       "rho_max": 0.8937750943255303,
-      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_onestep.safetensors",
-      "eval_dir": "outputs\\phase0_full\\eval_learned_onestep"
+      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_learned_onestep.safetensors"
     },
     {
       "name": "learned_det_one",
       "steps": 96,
       "relative_l2_final": 0.5089954137802124,
-      "spectral_error_mean": 69.38809204101562,
-      "rho_max": 0.909230568316626,
-      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_det_onestep.safetensors",
-      "eval_dir": "outputs\\phase0_full\\eval_learned_det_onestep"
+      "spectral_weighted_mean": 0.11464831978082657,
+      "spectral_median": 2.807178497314453,
+      "band_error": 0.12316075516505749,
+      "rho_max": 0.9088403285700184,
+      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_learned_det_onestep.safetensors"
     },
     {
       "name": "learned_det_rollout",
       "steps": 96,
       "relative_l2_final": 0.37631168961524963,
-      "spectral_error_mean": 0.9169607162475586,
-      "rho_max": 0.9238821395555092,
-      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors",
-      "eval_dir": "outputs\\phase0_full\\eval_learned_det_rollout_long"
+      "spectral_weighted_mean": 0.0313170850276947,
+      "spectral_median": 0.49832606315612793,
+      "band_error": 0.168867115102494,
+      "rho_max": 0.9233787404516771,
+      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors"
     },
     {
       "name": "learned_det_rollout_128",
       "steps": 128,
       "relative_l2_final": 0.36405426263809204,
-      "spectral_error_mean": 1.127010703086853,
+      "spectral_weighted_mean": 0.07163846492767334,
+      "spectral_median": 0.5565281510353088,
+      "band_error": 0.168867115102494,
       "rho_max": 0.9238821395555092,
-      "checkpoint": "outputs\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors",
-      "eval_dir": "outputs\\phase0_full\\eval_learned_det_rollout_long_128"
+      "checkpoint": "E:\\NCA_PDE_Solver\\phase0_full\\checkpoints\\nca_learned_det_rollout_long.safetensors"
     }
   ]
 }
