@@ -45,7 +45,7 @@ diffusion structure — and its dispersion peak growth is *closer* to the truth
 The off-span residual carries real function: interpretability costs roughly
 2.4× in pointwise accuracy here.
 
-**3. No grid convergence — and the statement is residual-limited.**
+**3. Not a convergent discretization — on either axis.**
 
 Our first dx-aware probe scaled each learned kernel by the order of its
 *dominant* basis operator; because learned kernels are mixtures, that corrupts
