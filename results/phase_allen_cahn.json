@@ -1,0 +1,183 @@
+{
+  "params": {
+    "eps": 1.0,
+    "stabilize": 2.0
+  },
+  "dt_frame": 1.0,
+  "eval_start": 64,
+  "eval_steps": 64,
+  "recipe": "one_step 2500 + rollout 1500, seed 17, held-out eval seed",
+  "rows": [
+    {
+      "perception": "fixed",
+      "final_relative_l2": NaN,
+      "spectral_error_v2": {
+        "weighted_mean": NaN,
+        "median": NaN,
+        "masked_mean": NaN,
+        "n_masked_bands": 8
+      },
+      "max_rel_residual": 0.0,
+      "kernel_report": [
+        {
+          "channel": 0,
+          "kernel_idx": 0,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": 1.0,
+            "d_dx": 0.0,
+            "d_dy": 0.0,
+            "laplacian": 0.0
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 1,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": -0.0,
+            "d_dx": 1.0,
+            "d_dy": 0.0,
+            "laplacian": 0.0
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 2,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": 0.0,
+            "d_dx": 0.0,
+            "d_dy": 1.0,
+            "laplacian": 0.0
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 3,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": -0.0,
+            "d_dx": 0.0,
+            "d_dy": 0.0,
+            "laplacian": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "perception": "learned",
+      "final_relative_l2": 0.16568495333194733,
+      "spectral_error_v2": {
+        "weighted_mean": 0.0521378256380558,
+        "median": 0.25482916831970215,
+        "masked_mean": 0.05615124851465225,
+        "n_masked_bands": 8
+      },
+      "max_rel_residual": 0.9004,
+      "kernel_report": [
+        {
+          "channel": 0,
+          "kernel_idx": 0,
+          "rel_residual": 0.0438,
+          "coeffs": {
+            "identity": 1.2257,
+            "d_dx": 0.017,
+            "d_dy": 0.0166,
+            "laplacian": 0.0363
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 1,
+          "rel_residual": 0.9004,
+          "coeffs": {
+            "identity": 0.2459,
+            "d_dx": -0.1354,
+            "d_dy": -0.1183,
+            "laplacian": 0.0593
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 2,
+          "rel_residual": 0.895,
+          "coeffs": {
+            "identity": 0.0926,
+            "d_dx": -0.1764,
+            "d_dy": 0.0213,
+            "laplacian": -0.0172
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 3,
+          "rel_residual": 0.7142,
+          "coeffs": {
+            "identity": -0.0624,
+            "d_dx": 0.0532,
+            "d_dy": -0.3468,
+            "laplacian": -0.0529
+          }
+        }
+      ]
+    },
+    {
+      "perception": "basis",
+      "final_relative_l2": 0.2962341606616974,
+      "spectral_error_v2": {
+        "weighted_mean": 0.10442713648080826,
+        "median": 3.1712424755096436,
+        "masked_mean": 0.16961458325386047,
+        "n_masked_bands": 8
+      },
+      "max_rel_residual": 0.0,
+      "kernel_report": [
+        {
+          "channel": 0,
+          "kernel_idx": 0,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": 1.1704,
+            "d_dx": -0.0147,
+            "d_dy": 0.1465,
+            "laplacian": 0.2069
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 1,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": 0.0808,
+            "d_dx": -0.3103,
+            "d_dy": -0.4108,
+            "laplacian": -0.497
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 2,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": -0.1061,
+            "d_dx": -0.1743,
+            "d_dy": 0.5681,
+            "laplacian": -0.4131
+          }
+        },
+        {
+          "channel": 0,
+          "kernel_idx": 3,
+          "rel_residual": 0.0,
+          "coeffs": {
+            "identity": -0.1075,
+            "d_dx": -0.5799,
+            "d_dy": -0.0888,
+            "laplacian": 0.4735
+          }
+        }
+      ]
+    }
+  ]
+}
